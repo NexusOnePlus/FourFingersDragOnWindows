@@ -1,17 +1,17 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Four-finger middle-button (middle-click held) dragging on Windows Precision Touchpads; plus three-finger drag. Fork of FourFingersDragOnWindows.",
   "homepage": "https://github.com/NexusOnePlus/FourFingersDragOnWindows",
   "license": "MIT",
   "notes": [
-    "Unpackaged WinUI 3 app. Requires the Windows App SDK runtime unless self-contained.",
+    "Self-contained: .NET 11 + Windows App SDK runtime bundled; no separate runtime required.",
     "Disable Windows 3-finger/4-finger touchpad gestures and Tap twice and drag.",
     "For predictable acceleration, disable Windows Enhance pointer precision (MouseSpeed=0)."
   ],
   "architecture": {
     "64bit": {
-      "url": "https://github.com/NexusOnePlus/FourFingersDragOnWindows/releases/download/v2.0.1/FourFingersDragOnWindows-win-x64.zip",
-      "hash": "820dc1441c867c8fa4d7b4ae9f4168d3613217ae1f3458b452485827da34e2c6"
+      "url": "https://github.com/NexusOnePlus/FourFingersDragOnWindows/releases/download/v2.0.2/FourFingersDragOnWindows-win-x64.zip",
+      "hash": "PLACEHOLDER-will-fill-from-v2.0.2-sha256"
     }
   },
   "bin": "FourFingersDragOnWindows.exe",

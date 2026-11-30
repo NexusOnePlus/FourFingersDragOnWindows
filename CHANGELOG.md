@@ -5,7 +5,13 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
-## [2.0.1] - Unreleased
+## [2.0.2] - Unreleased
+
+### Changed
+- Release packaging: self-contained (.NET 11 + Windows App SDK runtime bundled); `WindowsAppSDKSelfContained=true`; `dotnet publish --self-contained true`.
+- Removed unused `<PublishProfile>`.
+
+## [2.0.1]
 
 ### Changed
 - Migrate to .NET 11 (net11.0 / net11.0-windows10.0.19041.0); SDK 11.0.100.

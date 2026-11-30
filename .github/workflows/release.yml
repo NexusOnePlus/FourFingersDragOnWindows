@@ -30,9 +30,9 @@ jobs:
         shell: pwsh
         run: |
           dotnet publish ThreeFingersDragOnWindows/ThreeFingersDragOnWindows.csproj `
-            -c ${{ env.CONFIG }} -r ${{ env.RID }} --self-contained false `
+            -c ${{ env.CONFIG }} -r ${{ env.RID }} --self-contained true `
             -p:Platform=${{ env.PLATFORM }} `
-            -p:AppxPackageSigningEnabled=false -p:GenerateTemporaryStoreCertificate=false `
+            -p:WindowsAppSDKSelfContained=true -p:AppxPackageSigningEnabled=false -p:GenerateTemporaryStoreCertificate=false `
             -o publish/win-x64
 
       - name: Publish FourFingersDragElevator (win-x64)
