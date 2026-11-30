@@ -25,5 +25,11 @@
   },
   "suggest": {
     "Windows App SDK runtime": "extras/windows-app-sdk"
-  }
+  },
+  "shortcuts": [
+    [
+      "FourFingersDragOnWindows.exe",
+      "Four Fingers Drag on Windows"
+    ]
+  ]
 }
