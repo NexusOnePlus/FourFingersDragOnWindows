@@ -46,6 +46,7 @@ jobs:
       - name: Stage payload
         shell: pwsh
         run: |
+          Copy-Item ThreeFingersDragOnWindows/Assets publish/win-x64/Assets -Recurse -Force
           Copy-Item publish/elevator/FourFingersDragElevator.exe publish/win-x64/ -Force
           Copy-Item publish/elevator/FourFingersDragElevator.dll publish/win-x64/ -Force
 

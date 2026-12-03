@@ -5,6 +5,11 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.0.4] - Unreleased
+
+### Fixed
+- Actually copy `ThreeFingersDragOnWindows/Assets` (incl. `Assets/icon.ico`) into the publish payload. v2.0.3 workflow edit silently missed it, so the tray icon was still invisible.
+
 ## [2.0.3] - Unreleased
 
 ### Fixed
