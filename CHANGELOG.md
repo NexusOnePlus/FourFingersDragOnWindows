@@ -5,6 +5,11 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.0.3] - Unreleased
+
+### Fixed
+- Tray icon invisible after Scoop/publish install: `Assets/` (including `Assets/icon.ico` used by `ms-appx:///Assets/icon.ico`) was not copied by `dotnet publish`. Workflow now stages `ThreeFingersDragOnWindows/Assets` into the payload.
+
 ## [2.0.2] - Unreleased
 
 ### Changed
