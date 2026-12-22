@@ -49,4 +49,16 @@ public sealed partial class FourFingersDragSettings {
         get { return App.SettingsData.FourFingersDragCursorAcceleration; }
         set { App.SettingsData.FourFingersDragCursorAcceleration = value; }
     }
+
+    public bool DoubleTapScreenshotProperty
+    {
+        get { return App.SettingsData.FourFingersDoubleTapScreenshot; }
+        set { App.SettingsData.FourFingersDoubleTapScreenshot = value; }
+    }
+
+    public int DoubleTapScreenshotIntervalProperty
+    {
+        get { return App.SettingsData.FourFingersDoubleTapScreenshotInterval; }
+        set { App.SettingsData.FourFingersDoubleTapScreenshotInterval = value; }
+    }
 }

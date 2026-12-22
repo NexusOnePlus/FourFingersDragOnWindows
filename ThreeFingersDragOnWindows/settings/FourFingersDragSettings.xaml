@@ -113,6 +113,29 @@
 
             </wuc:SettingsExpander>
 
+            <wuc:SettingsExpander
+                IsEnabled="{Binding ElementName=Enabled, Path=IsOn}"
+                Description="Tap the touchpad twice quickly with four fingers to press Win+Shift+S (screenshot). Any app handling that shortcut will receive it."
+                Header="Four-finger double tap screenshot (Win+Shift+S)"
+                HeaderIcon="{wuc:FontIcon FontFamily={StaticResource SymbolThemeFontFamily}, Glyph=&#xE722;}"
+                IsExpanded="False">
+                <ToggleSwitch x:Name="DoubleTapScreenshot"
+                              IsOn="{x:Bind DoubleTapScreenshotProperty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <wuc:SettingsExpander.Items>
+                    <wuc:SettingsCard Header="Double-tap interval (ms)"
+                                      Description="Maximum time from the first tap release to the second tap release."
+                                      IsEnabled="{Binding ElementName=DoubleTapScreenshot, Path=IsOn}">
+                        <NumberBox MinWidth="240"
+                                   LargeChange="50"
+                                   SmallChange="25"
+                                   Maximum="800"
+                                   Minimum="100"
+                                   SpinButtonPlacementMode="Compact"
+                                   Value="{x:Bind DoubleTapScreenshotIntervalProperty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </wuc:SettingsCard>
+                </wuc:SettingsExpander.Items>
+            </wuc:SettingsExpander>
+
         </StackPanel>
     </ScrollView>
 

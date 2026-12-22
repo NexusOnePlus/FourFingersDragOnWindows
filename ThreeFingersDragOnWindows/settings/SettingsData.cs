@@ -33,6 +33,9 @@ public class SettingsData {
     public float FourFingersDragCursorSpeed { get; set; } = 40;
     public float FourFingersDragCursorAcceleration { get; set; } = 1.5F;
 
+    public bool FourFingersDoubleTapScreenshot { get; set; } = true;
+    public int FourFingersDoubleTapScreenshotInterval { get; set; } = 400;
+
     // Other settings
 
     public enum StartupActioType {

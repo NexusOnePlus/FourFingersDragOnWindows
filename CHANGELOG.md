@@ -5,6 +5,16 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.0] - Unreleased
+
+### Added
+- Four-finger double tap sends **Win+Shift+S** (screenshot shortcut; handled by whatever app owns it). New setting `FourFingersDoubleTapScreenshot` (default on) and `FourFingersDoubleTapScreenshotInterval` (default 400 ms) in the Four Fingers tab.
+- Detection runs on raw touchpad contact counts: a tap is a short 4-finger interval (<=250 ms) followed by a real release (<=1 contact) with no drag; tap+hold and hold+tap do not trigger; cooldown 500 ms after firing.
+- `KeyboardOperations` (SendInput keyboard combo helper) + `FourFingerDoubleTapDetector`.
+
+### Fixed
+- `TouchpadHelper.ParseInput`: a 0-contact report now returns an empty array instead of a possible ghost contact.
+
 ## [2.0.4] - Unreleased
 
 ### Fixed

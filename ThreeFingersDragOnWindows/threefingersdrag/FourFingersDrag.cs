@@ -14,6 +14,7 @@ public class FourFingersDrag {
     private readonly DistanceManager _distanceManager = new();
     private readonly FingersCounter _fingersCounter = new();
     private readonly TemporalAccelerator _temporalAccelerator = new();
+    private readonly FourFingerDoubleTapDetector _doubleTapDetector = new();
     private readonly Timer _dragEndTimer = new();
     private bool _isDragging;
 
@@ -37,6 +38,7 @@ public class FourFingersDrag {
         if(fingersCount >= 4 && areContactsIdsCommons && longDelayMovingFingersCount == 4 && originalFingersCount == 4 && !_isDragging){
             // Start dragging
             _isDragging = true;
+            _doubleTapDetector.NotifyDragStarted();
             Debug.WriteLine("    START DRAG, Left click down");
             MouseOperations.MouseClick(MouseOperations.MOUSEEVENTF_MIDDLEDOWN);
 
@@ -60,6 +62,20 @@ public class FourFingersDrag {
                 _dragEndTimer.Interval = GetReleaseDelay();
                 _dragEndTimer.Start();
             }
+        }
+    }
+
+    // Called for every raw touchpad frame with the true number of contacts on the pad.
+    public void OnRawContactCount(int contactCount, long nowMs){
+        if(!App.SettingsData.FourFingersDoubleTapScreenshot){
+            _doubleTapDetector.Reset();
+            return;
+        }
+
+        int maxGapMs = Math.Clamp(App.SettingsData.FourFingersDoubleTapScreenshotInterval, 100, 1000);
+        if(_doubleTapDetector.Update(contactCount, nowMs, _isDragging, maxGapMs)){
+            Debug.WriteLine("    FOUR-FINGER DOUBLE TAP: pressing Win+Shift+S");
+            KeyboardOperations.SendScreenshotShortcut();
         }
     }
 

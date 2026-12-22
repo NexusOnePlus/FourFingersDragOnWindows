@@ -38,7 +38,9 @@ public class ContactsManager {
         switch(message){
             case TouchpadHelper.WM_INPUT:
                 var contacts = TouchpadHelper.ParseInput(lParam);
+                if(contacts == null) break;
                 RegisterTouchpadContacts(contacts);
+                _source.OnRawTouchpadCount(contacts.Length);
                 break;
         }
 

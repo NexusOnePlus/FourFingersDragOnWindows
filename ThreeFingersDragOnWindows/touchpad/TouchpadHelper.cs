@@ -209,6 +209,8 @@ internal static class TouchpadHelper {
                 }
             }
 
+            if(contactCount == 0) return Array.Empty<TouchpadContact>();
+
             return contacts.ToArray();
         } finally{
             Marshal.FreeHGlobal(rawHidRawDataPointer);
