@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using ThreeFingersDragEngine.utils;
 using ThreeFingersDragOnWindows.utils;
 using WinRT.Interop;
@@ -17,9 +16,18 @@ public class ContactsManager {
     private readonly IntPtr _hwnd;
     private IntPtr _oldWndProc;
 
+    // Frame reconstruction for the four-finger double tap.
+    // Hybrid touchpads send one contact per report sharing the same Scan Time; the first
+    // report of the scan carries the Contact Count, the rest carry Contact Count 0.
+    private readonly List<TouchpadContact> _frameContacts = new();
+    private uint _frameReportedCount;
+    private uint _frameScan;
+    private bool _frameActive;
+    private long _frameStartMs;
+
     public ContactsManager(HandlerWindow source){
         _source = source;
-        
+
         _hwnd = WindowNative.GetWindowHandle(_source);
         _oldWndProc = Interop.SetWndProc(_hwnd, WindowProcess);
     }
@@ -29,7 +37,7 @@ public class ContactsManager {
         Debug.WriteLine("Touchpad exists: " + touchpadExists);
 
         var success = touchpadExists && TouchpadHelper.RegisterInput(_hwnd);
-        
+
         _source.OnTouchpadInitialized(touchpadExists, success);
     }
 
@@ -40,7 +48,7 @@ public class ContactsManager {
                 var contacts = TouchpadHelper.ParseInput(lParam);
                 if(contacts == null) break;
                 RegisterTouchpadContacts(contacts);
-                _source.OnRawTouchpadCount(contacts.Length);
+                OnReportForTap(contacts, TouchpadHelper.LastContactCount, TouchpadHelper.LastScanTime);
                 break;
         }
 
@@ -48,7 +56,7 @@ public class ContactsManager {
     }
 
 
-    // Contacts managements
+    // Contacts managements (drag engine: accumulates contacts until a ContactId repeats)
     private void RegisterTouchpadContacts(TouchpadContact[] contacts){
         //_source.OnTouchpadContact(contacts);
         // On some touchpads, contacts are sent one by one
@@ -72,6 +80,47 @@ public class ContactsManager {
         _lastInput = now;
         // Add the contact to the list
         _lastContacts.Add(contact);
+    }
+
+    // Frame reconstruction (double tap): groups reports by Scan Time/Contact Count.
+    private void OnReportForTap(TouchpadContact[] contacts, uint reportedCount, uint scanTime){
+        long nowMs = Environment.TickCount64;
+
+        // A new scan started: flush a possibly incomplete previous frame.
+        if(_frameActive && scanTime != _frameScan) FlushFrame(nowMs);
+
+        if(contacts.Length == 0){
+            if(_frameActive) FlushFrame(nowMs);
+            _source.OnTapContactCount(0, nowMs);
+            return;
+        }
+
+        if(!_frameActive){
+            _frameActive = true;
+            _frameScan = scanTime;
+            _frameContacts.Clear();
+            _frameReportedCount = 0;
+            _frameStartMs = nowMs;
+        }
+
+        foreach(var c in contacts) _frameContacts.Add(c);
+        if(reportedCount > 0) _frameReportedCount = reportedCount;
+
+        // The frame is complete once we collected the reported number of contacts
+        // (also works for full-report touchpads where all contacts arrive in one report).
+        if(_frameReportedCount > 0 && _frameContacts.Count >= _frameReportedCount) FlushFrame(nowMs);
+    }
+
+    private void FlushFrame(long nowMs){
+        if(!_frameActive) return;
+        _frameActive = false;
+        int count = _frameContacts.Count;
+        long frameStart = _frameStartMs;
+        // If a frame stayed pending too long (missing reports), use the current time.
+        if(nowMs - frameStart > 100) frameStart = nowMs;
+        _frameContacts.Clear();
+        _frameReportedCount = 0;
+        if(count > 0) _source.OnTapContactCount(count, frameStart);
     }
 
     private long Ctms(){

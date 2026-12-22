@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using System.Timers;
 using ThreeFingersDragEngine.utils;
 using ThreeFingersDragOnWindows.utils;
@@ -15,12 +16,14 @@ public class FourFingersDrag {
     private readonly FingersCounter _fingersCounter = new();
     private readonly TemporalAccelerator _temporalAccelerator = new();
     private readonly FourFingerDoubleTapDetector _doubleTapDetector = new();
-    private readonly Timer _dragEndTimer = new();
-    private bool _isDragging;
+    private readonly System.Timers.Timer _dragEndTimer = new();
+    private readonly System.Threading.Timer _tapReleaseTimer; // silence watchdog for the double tap
+    private volatile bool _isDragging;
 
     public FourFingersDrag(){
         _dragEndTimer.AutoReset = false;
         _dragEndTimer.Elapsed += OnTimerElapsed;
+        _tapReleaseTimer = new System.Threading.Timer(OnTapReleaseTimer, null, Timeout.Infinite, Timeout.Infinite);
     }
 
     public void OnTouchpadContact(TouchpadContact[] oldContacts, TouchpadContact[] contacts, long elapsed){
@@ -65,18 +68,32 @@ public class FourFingersDrag {
         }
     }
 
-    // Called for every raw touchpad frame with the true number of contacts on the pad.
-    public void OnRawContactCount(int contactCount, long nowMs){
+    // Called for every reconstructed touchpad frame (contact count + frame start time) to detect
+    // the four-finger double tap. Frames with 4 contacts that last <= 300 ms and do not drag are taps.
+    public void OnTapFrame(int contactCount, long frameStartMs){
         if(!App.SettingsData.FourFingersDoubleTapScreenshot){
             _doubleTapDetector.Reset();
             return;
         }
 
         int maxGapMs = Math.Clamp(App.SettingsData.FourFingersDoubleTapScreenshotInterval, 100, 1000);
-        if(_doubleTapDetector.Update(contactCount, nowMs, _isDragging, maxGapMs)){
-            Debug.WriteLine("    FOUR-FINGER DOUBLE TAP: pressing Win+Shift+S");
-            KeyboardOperations.SendScreenshotShortcut();
+        if(_doubleTapDetector.OnFrame(contactCount, frameStartMs, _isDragging, maxGapMs)) FireDoubleTap();
+
+        // Arm the silence watchdog: ends the 4-contact run when frames stop arriving (fingers lifted).
+        if(_doubleTapDetector.InRun) _tapReleaseTimer.Change(FourFingerDoubleTapDetector.RELEASE_SILENCE_MS, Timeout.Infinite);
+    }
+
+    private void OnTapReleaseTimer(object state){
+        if(!App.SettingsData.FourFingersDoubleTapScreenshot){
+            _doubleTapDetector.Reset();
+            return;
         }
+        if(_doubleTapDetector.OnSilence(Environment.TickCount64, _isDragging)) FireDoubleTap();
+    }
+
+    private void FireDoubleTap(){
+        Debug.WriteLine("    FOUR-FINGER DOUBLE TAP: pressing Win+Shift+S");
+        KeyboardOperations.SendScreenshotShortcut();
     }
 
     private void OnTimerElapsed(object source, ElapsedEventArgs e){

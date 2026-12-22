@@ -8,6 +8,11 @@ namespace ThreeFingersDragOnWindows.utils;
 
 // From  emoacht/RawInput.Touchpad
 internal static class TouchpadHelper {
+    // Metadata of the last parsed HID report (hybrid touchpads send one contact per report,
+    // sharing the same Scan Time, with Contact Count only in the first report of the scan).
+    public static uint LastContactCount { get; private set; }
+    public static uint LastScanTime { get; private set; }
+
     public const int WM_INPUT = 0x00FF;
     public const int RIM_INPUT = 0;
     public const int RIM_INPUTSINK = 1;
@@ -209,8 +214,8 @@ internal static class TouchpadHelper {
                 }
             }
 
-            if(contactCount == 0) return Array.Empty<TouchpadContact>();
-
+            LastContactCount = contactCount;
+            LastScanTime = scanTime;
             return contacts.ToArray();
         } finally{
             Marshal.FreeHGlobal(rawHidRawDataPointer);

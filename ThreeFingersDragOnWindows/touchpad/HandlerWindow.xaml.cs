@@ -78,10 +78,10 @@ public sealed partial class HandlerWindow : Window {
         _app.OnTouchpadInitialized();
     }
 
-    // Called for every raw touchpad frame with the true number of contacts on the pad.
-    public void OnRawTouchpadCount(int contactCount){
+    // Called for every reconstructed touchpad frame (contact count + frame start time).
+    public void OnTapContactCount(int contactCount, long frameStartMs){
         if(App.SettingsData.FourFingersDrag){
-            _fourFingersDrag.OnRawContactCount(contactCount, Environment.TickCount64);
+            _fourFingersDrag.OnTapFrame(contactCount, frameStartMs);
         }
     }
 

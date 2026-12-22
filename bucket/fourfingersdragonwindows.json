@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Four-finger middle-button (middle-click held) dragging on Windows Precision Touchpads; plus three-finger drag. Fork of FourFingersDragOnWindows.",
   "homepage": "https://github.com/NexusOnePlus/FourFingersDragOnWindows",
   "license": "MIT",
@@ -11,8 +11,8 @@
   ],
   "architecture": {
     "64bit": {
-      "url": "https://github.com/NexusOnePlus/FourFingersDragOnWindows/releases/download/v2.1.0/FourFingersDragOnWindows-win-x64.zip",
-      "hash": "facf3784299d41a7865881c812835291f6696acd758f241a609efd171de1586c"
+      "url": "https://github.com/NexusOnePlus/FourFingersDragOnWindows/releases/download/v2.1.1/FourFingersDragOnWindows-win-x64.zip",
+      "hash": "PLACEHOLDER-v2.1.1"
     }
   },
   "bin": "FourFingersDragOnWindows.exe",

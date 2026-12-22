@@ -5,6 +5,13 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.1] - Unreleased
+
+### Fixed
+- **Four-finger drag broken in v2.1.0:** `TouchpadHelper.ParseInput` wrongly discarded reports whose HID Contact Count is 0. Hybrid touchpads (e.g. ELAN) send one contact per report sharing the same Scan Time: the first report carries the Contact Count and contact 0, the rest carry Contact Count 0 plus contacts 1..3. Guard removed; the drag engine works again.
+- **Four-finger double tap now works on hybrid touchpads:** `TouchpadHelper` exposes the last report's Contact Count and Scan Time; `ContactsManager` reconstructs real frames (one per Scan Time, complete when the reported contact count is reached); `FourFingerDoubleTapDetector` works on those frames plus a silence watchdog (`System.Threading.Timer`) because the touchpad sends no report when all fingers lift.
+- Double tap rules: tap = 4-contact run of 20–300 ms with no drag; second tap must start 50 ms–interval after the first ends (default 400 ms); 500 ms cooldown; tap+hold and hold+tap do not trigger.
+
 ## [2.1.0] - Unreleased
 
 ### Added
