@@ -12,7 +12,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/NexusOnePlus/FourFingersDragOnWindows/releases/download/v2.1.1/FourFingersDragOnWindows-win-x64.zip",
-      "hash": "PLACEHOLDER-v2.1.1"
+      "hash": "510e32c791e9e5812b72b737f5593a77ba425ed191cf2c279914d0335c6605a9"
     }
   },
   "bin": "FourFingersDragOnWindows.exe",
